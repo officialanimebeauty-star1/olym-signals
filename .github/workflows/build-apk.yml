@@ -2,6 +2,11 @@ name: Build APK from bundle
 
 on:
   workflow_dispatch:
+    inputs:
+      bundle_url:
+        description: "Download URL of binary-signals-app.zip"
+        required: true
+        type: string
 
 jobs:
   build:
@@ -11,8 +16,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download project bundle
+        env:
+          BUNDLE_URL: ${{ inputs.bundle_url }}
         run: |
-          curl -L --fail --retry 3 -o bundle.zip "[[file-download-link-8DC9]]"
+          curl -L --fail --retry 3 -o bundle.zip "$BUNDLE_URL"
           unzip -q -o bundle.zip
           ls -la
           test -d binary-signals-app
