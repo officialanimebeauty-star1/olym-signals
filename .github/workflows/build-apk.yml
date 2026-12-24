@@ -1,0 +1,40 @@
+name: Build APK from bundle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download project bundle
+        run: |
+          curl -L --fail --retry 3 -o bundle.zip "[[file-download-link-8DC9]]"
+          unzip -q -o bundle.zip
+          ls -la
+          test -d binary-signals-app
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        working-directory: binary-signals-app
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: olym-signals-apk
+          path: binary-signals-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
